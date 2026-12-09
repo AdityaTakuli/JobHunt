@@ -14,7 +14,6 @@ const MECH = ['mechanical'];
 const ELEC = ['electrical'];
 const PLAN = ['planning'];
 const BUILT = ['architecture', 'interiors', 'civil', 'planning'];
-const ENG = ['civil', 'mechanical', 'electrical'];
 const ALL = ['all'];
 
 export const ATS_TERMS = [

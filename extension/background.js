@@ -88,7 +88,7 @@ chrome.tabs.onRemoved.addListener((tabId) => chrome.storage.session.remove(tabKe
 
 // ---- Calls ----
 
-async function status() {
+async function getStatus() {
   const base = await serverUrl();
   const r = await api('/profile/extension');
   if (r.status === 401) return { server: base, signedIn: false };
@@ -150,10 +150,10 @@ async function onMessage(message, sender) {
   const tabId = sender.tab?.id;
   switch (message?.type) {
     case 'status':
-      return status();
+      return getStatus();
     case 'set-server':
       await chrome.storage.sync.set({ server: String(message.server || '').trim().replace(/\/+$/, '') || DEFAULT_SERVER });
-      return status();
+      return getStatus();
     case 'fill-active-tab': {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       return tab ? fillTab(tab.id) : { ok: false, error: 'No tab.' };

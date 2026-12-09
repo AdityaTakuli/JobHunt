@@ -32,7 +32,7 @@ export function htmlToText(html) {
     .replace(/<[^>]+>/g, '');
   return decodeEntities(text)
     .split('\n')
-    .map((l) => l.replace(/[\s ]+/g, ' ').trim())
+    .map((l) => l.replace(/[\s\u00a0]+/g, ' ').trim())
     .filter((l) => l && l !== '•')
     .join('\n');
 }
@@ -58,7 +58,7 @@ function client(company, fetchImpl, timeoutMs) {
     try {
       res = await fetchImpl(url, { ...init, headers: { Accept: 'application/json', ...init?.headers }, signal: AbortSignal.timeout(timeoutMs) });
     } catch (err) {
-      throw new Error(`${company.name} careers: ${err.name === 'TimeoutError' ? 'timed out' : err.message}`);
+      throw new Error(`${company.name} careers: ${err.name === 'TimeoutError' ? 'timed out' : err.message}`, { cause: err });
     }
     if (!res.ok) throw new Error(`${company.name} careers answered ${res.status}`);
     return res.json();

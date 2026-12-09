@@ -70,7 +70,7 @@ export function emailToText({ html, text }) {
 
   const out = [];
   for (const raw of lines) {
-    const line = raw.replace(/[\s ​-‍͏﻿]+/g, ' ').trim();
+    const line = raw.replace(/[\u034f\s\u00a0\u200b-\u200d\ufeff]+/g, ' ').trim();
     if (!line || /^[·•|\-–—_=*\s]+$/.test(line)) continue;
     if (FOOTER.test(line) && out.length > 5) break;
     if (out[out.length - 1] !== line) out.push(line);

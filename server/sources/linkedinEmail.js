@@ -39,7 +39,7 @@ function htmlToLines(html) {
     .replace(/<[^>]+>/g, ' ');
   return decodeEntities(text)
     .split('\n')
-    .map((l) => l.replace(/[\s ​‌͏]+/g, ' ').trim())
+    .map((l) => l.replace(/[\u034f\s\u00a0\u200b\u200c]+/g, ' ').trim())
     .filter(Boolean);
 }
 
@@ -50,8 +50,8 @@ export function cardFromLines(lines) {
 
   const dotIndex = useful.findIndex((l) => /\s[·•]\s/.test(l));
   let title;
-  let company = '';
-  let location = '';
+  let company;
+  let location;
   if (dotIndex >= 0) {
     const [c, ...rest] = useful[dotIndex].split(/\s[·•]\s/);
     company = c;

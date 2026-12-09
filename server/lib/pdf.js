@@ -38,7 +38,7 @@ export async function openPdf(buffer) {
         return page
           .toStructuredText()
           .asText()
-          .replace(/\u0000/g, '')
+          .replaceAll('\u0000', '')
           .replace(/[ \t]+\n/g, '\n')
           .replace(/\n{3,}/g, '\n\n')
           .trim()

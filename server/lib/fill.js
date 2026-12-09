@@ -170,8 +170,6 @@ export const RULES = [
   { fact: 'summary', test: /\bsummary\b|about (you|yourself|me)|brief intro|introduce yourself|profile summary|headline|bio\b/ },
 ];
 
-const titleCase = (s) => s.replace(/\b\w/g, (ch) => ch.toUpperCase());
-
 // Picks the option a value means ("India" from ["Select...", "India", "USA"]), or null.
 export function pickOption(options, value) {
   if (!Array.isArray(options) || value == null) return null;

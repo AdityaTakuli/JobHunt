@@ -442,7 +442,7 @@ function makeWriter(m) {
       .replace(/[  -   ]/g, ' ')
       .replace(/…/g, '...')
       .replace(/₹\s?/g, 'Rs. ')
-      .replace(/[^\x20-\x7e -ÿ•]/g, '');
+      .replace(/[^\x20-\x7e\u00a0-\u00ff\u2022]/g, '');
   // Lines of `text` no wider than `width` (the first line no wider than `first`).
   const wrap = (font, text, size, width, first = width) => {
     const lines = [];
