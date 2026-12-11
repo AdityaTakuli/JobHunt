@@ -392,6 +392,37 @@ describe('integration', { skip: !dbReady }, () => {
     }
   });
 
+  it('takes feedback from anyone signed in and shows it only to admins', async () => {
+    const r = await query('INSERT INTO users SET ?', [{ email: 'feedback@example.com', name: 'Feedback', created_at: NOW }]);
+    const uid = r.insertId;
+    const as = (id) => ({ cookie: `aj_session=${createSessionToken(id)}`, 'Content-Type': 'application/json', 'User-Agent': 'TestBrowser/1.0' });
+    const send = (body, id = uid) => fetch(`${base}/api/feedback`, { method: 'POST', headers: as(id), body: JSON.stringify(body) });
+    try {
+      assert.equal((await fetch(`${base}/api/feedback`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 401);
+      assert.equal((await send({ kind: 'bug', message: ' ' })).status, 400);
+      const ok = await send({ kind: 'bug', message: 'The tracker did not update', page: 'tracker' });
+      assert.equal(ok.status, 200);
+      const { id } = await ok.json();
+
+      assert.equal((await fetch(`${base}/api/admin/feedback`, { headers: as(uid) })).status, 403, 'not for regular users');
+      const list = await (await fetch(`${base}/api/admin/feedback`, { headers: as(1) })).json();
+      const mine = list.feedback.find((f) => f.id === id);
+      assert.deepEqual([mine.kind, mine.message, mine.page, mine.userAgent, mine.status, mine.user.email], ['bug', 'The tracker did not update', 'tracker', 'TestBrowser/1.0', 'new', 'feedback@example.com']);
+
+      const done = await fetch(`${base}/api/admin/feedback/${id}`, { method: 'PATCH', headers: as(1), body: JSON.stringify({ status: 'done' }) });
+      assert.equal(done.status, 200);
+      assert.equal((await query('SELECT status FROM feedback WHERE id = ?', [id]))[0].status, 'done');
+      assert.equal((await fetch(`${base}/api/admin/feedback/${id}`, { method: 'PATCH', headers: as(1), body: JSON.stringify({ status: 'x' }) })).status, 400);
+
+      // At most 10 an hour per person.
+      for (let i = 0; i < 9; i++) assert.equal((await send({ kind: 'idea', message: `idea ${i}` })).status, 200);
+      assert.equal((await send({ kind: 'idea', message: 'one too many' })).status, 429);
+    } finally {
+      await query('DELETE FROM feedback WHERE user_id = ?', [uid]);
+      await query('DELETE FROM users WHERE id = ?', [uid]);
+    }
+  });
+
   it('makes OWNER_EMAIL the owner, and account 1 an ordinary account when it is someone else', async () => {
     const saved = config.auth.ownerEmail;
     const [first] = await query('SELECT email FROM users WHERE id = 1');

@@ -4,6 +4,59 @@ import { useMeta } from '../App.jsx';
 import { RowsSkeleton } from '../components/Skeleton.jsx';
 import { formatDateTime } from '../format.js';
 
+const FB_KIND = { bug: 'Bug', idea: 'Idea', other: 'Other' };
+const browserOf = (ua = '') => {
+  const b = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : '';
+  const os = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+  return [b, os].filter(Boolean).join(' on ') || 'Unknown browser';
+};
+
+// Feedback and bug reports from the header's Feedback button, newest first. Open ones by default.
+function FeedbackList({ items, onStatus }) {
+  const [all, setAll] = useState(false);
+  const open = items.filter((f) => f.status !== 'done');
+  const shown = all ? items : open;
+  return (
+    <section className="card adm-card" id="feedback">
+      <div className="adm-card-head">
+        <div>
+          <h2>Feedback and bug reports</h2>
+          <p className="adm-sub">
+            {open.length} open · {items.length - open.length} done. Sent from the Feedback button; each one is also emailed to the owner.
+          </p>
+        </div>
+        <label className="adm-check">
+          <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Show done
+        </label>
+      </div>
+      {shown.length ? (
+        <ul className="adm-fb-list">
+          {shown.map((f) => (
+            <li key={f.id} className={`adm-fb${f.status === 'done' ? ' is-done' : ''}`}>
+              <div className="adm-fb-head">
+                <span className={`adm-tag${f.kind === 'bug' ? ' is-bad' : f.kind === 'idea' ? ' is-pro' : ''}`}>{FB_KIND[f.kind] || f.kind}</span>
+                <strong>{f.user.name || f.user.email || `Account ${f.user.id}`}</strong>
+                {f.user.email && f.user.name && <a href={`mailto:${f.user.email}`}>{f.user.email}</a>}
+                <span>· {formatDateTime(f.createdAt)}</span>
+                {f.page && <span>· on {f.page}</span>}
+                <button type="button" className="btn btn-sm" onClick={() => onStatus(f.id, f.status === 'done' ? 'new' : 'done')}>
+                  {f.status === 'done' ? 'Reopen' : 'Mark done'}
+                </button>
+              </div>
+              <p className="adm-fb-msg">{f.message}</p>
+              <span className="adm-fb-ua" title={f.userAgent || ''}>
+                {browserOf(f.userAgent || '')}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="adm-empty">{items.length ? 'Nothing open. All caught up.' : 'No feedback yet.'}</p>
+      )}
+    </section>
+  );
+}
+
 // Admin console: who uses ArchJobs, how and when, who pays and which coupons went where.
 // Usage is the name of what someone pressed and when (lib/events.js), never what they typed.
 
@@ -142,6 +195,7 @@ export default function AdminPage() {
   const [overview, setOverview] = useState(null);
   const [users, setUsers] = useState(null);
   const [payments, setPayments] = useState(null);
+  const [feedback, setFeedback] = useState(null);
   const [error, setError] = useState('');
   const [find, setFind] = useState('');
   const [sort, setSort] = useState('lastSeen');
@@ -150,11 +204,12 @@ export default function AdminPage() {
   const load = useCallback(() => {
     setError('');
     const q = `?days=${days}${withAdmins ? '&admins=1' : ''}`;
-    Promise.all([api(`/admin/overview${q}`), api(`/admin/users${q}`), api('/admin/payments')])
-      .then(([o, u, p]) => {
+    Promise.all([api(`/admin/overview${q}`), api(`/admin/users${q}`), api('/admin/payments'), api('/admin/feedback')])
+      .then(([o, u, p, f]) => {
         setOverview(o);
         setUsers(u.users);
         setPayments(p.payments);
+        setFeedback(f.feedback);
       })
       .catch((err) => setError(err.message));
   }, [days, withAdmins]);
@@ -171,7 +226,12 @@ export default function AdminPage() {
 
   if (me && !me.isAdmin) return <p className="form-error">Only admins can open this page.</p>;
   if (error) return <p className="form-error" role="alert">{error}</p>;
-  if (!overview || !users || !payments) return <RowsSkeleton rows={6} label="Loading the admin console" />;
+  const setFeedbackStatus = (id, status) => {
+    setFeedback((list) => list.map((f) => (f.id === id ? { ...f, status } : f)));
+    api(`/admin/feedback/${id}`, { method: 'PATCH', body: { status } }).catch((err) => setError(err.message));
+  };
+
+  if (!overview || !users || !payments || !feedback) return <RowsSkeleton rows={6} label="Loading the admin console" />;
   const t = overview.totals;
   const paid = payments.filter((p) => p.status === 'paid');
 
@@ -207,7 +267,10 @@ export default function AdminPage() {
         <Stat label="Paying Pro" value={num(t.pro)} note={`${num(t.trial)} on a free trial`} />
         <Stat label="Revenue" value={rupees(t.revenue)} note={`${rupees(t.revenueWindow)} in ${days} days · ${num(t.payments)} payments`} />
         <Stat label="Coupons used" value={num(t.couponsUsed)} />
+        <Stat label="Open feedback" value={num(feedback.filter((f) => f.status !== 'done').length)} note={`${num(feedback.length)} received`} />
       </section>
+
+      <FeedbackList items={feedback} onStatus={setFeedbackStatus} />
 
       <div className="adm-grid">
         <section className="card adm-card">

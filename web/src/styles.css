@@ -6492,3 +6492,93 @@ dialog.dialog:has(.details-form) {
     font-size: 22px;
   }
 }
+
+/* Feedback button (header) and its form. The word shows on wide screens; phones get the icon. */
+.feedback-btn {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  gap: 6px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+.feedback-btn-label {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .feedback-btn-label {
+    display: inline;
+  }
+}
+@media (max-width: 599px) {
+  .feedback-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+}
+.feedback-form {
+  display: grid;
+  gap: 12px;
+}
+.feedback-kinds {
+  flex-wrap: wrap;
+}
+.feedback-text {
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.feedback-note {
+  margin: 0;
+  color: var(--text-2);
+}
+.feedback-count {
+  font-weight: 600;
+}
+
+/* Admin: feedback list */
+.adm-fb-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.adm-fb {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.adm-fb.is-done {
+  opacity: 0.6;
+}
+.adm-fb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.adm-fb-head strong {
+  color: var(--text);
+}
+.adm-fb-head .btn {
+  margin-left: auto;
+}
+.adm-fb-msg {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.adm-fb-ua {
+  font-size: 12px;
+  color: var(--text-3, var(--text-2));
+  overflow-wrap: anywhere;
+}

@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import { isStaleBuildError, reloadForNewBuild } from '../staleBuild.js';
+import { openFeedback } from './Feedback.jsx';
 
 // Catches a crash inside one page so the header and navigation keep working: the page shows
 // what went wrong with a "Try again" button instead of the whole app going blank until a reload.
@@ -50,6 +51,13 @@ export default class ErrorBoundary extends Component {
           </button>
           <button type="button" className="btn" onClick={() => window.location.reload()}>
             Reload the app
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => openFeedback({ kind: 'bug', message: `The page crashed: ${String(error?.message || error).slice(0, 300)}\n\nWhat I was doing: ` })}
+          >
+            Report this problem
           </button>
         </div>
       </div>

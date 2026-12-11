@@ -6,7 +6,7 @@ import { googleCallback, googleStart, login, logout, me, requireAdmin, requireAu
 import { config, ROOT_DIR } from './config.js';
 import { zipDirectory } from './lib/zip.js';
 import { accountRouter } from './routes/account.js';
-import { adminRouter, postEvents } from './routes/admin.js';
+import { adminRouter, postEvents, postFeedback } from './routes/admin.js';
 import { analysisRouter } from './routes/analysis.js';
 import { billingRouter, razorpayWebhook } from './routes/billing.js';
 import { profileRouter } from './routes/profile.js';
@@ -110,6 +110,8 @@ export function createApp() {
   app.use('/api/billing', billingRouter);
   // Usage statistics: everyone reports what they press; only admins read them.
   app.post('/api/events', postEvents);
+  // Feedback and bug reports from the header's Feedback button.
+  app.post('/api/feedback', postFeedback);
   app.use('/api/admin', requireAdmin, adminRouter);
   // ARCH in Chrome, zipped from extension/ (unzip, then chrome://extensions → Load unpacked).
   app.get('/api/extension.zip', async (req, res, next) => {

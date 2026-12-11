@@ -12,6 +12,7 @@ import ProfilePage from './pages/ProfilePage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import TrackerPage from './pages/TrackerPage.jsx';
 import { GoProButton } from './components/GoPro.jsx';
+import FeedbackButton from './components/Feedback.jsx';
 import { track } from './track.js';
 
 // GSAP and the drawings are only needed on these screens, so they load on demand and the
@@ -299,6 +300,7 @@ function Shell() {
           </nav>
           <Counter meta={meta} />
           <GoProButton me={me} />
+          <FeedbackButton />
           <AccountButton me={me} />
           <button type="button" className="icon-btn" onClick={cycleTheme} aria-label={`Theme: ${theme}. Change theme`} title={`Theme: ${theme}`}>
             <ThemeIcon />

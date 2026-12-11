@@ -171,3 +171,11 @@ export const IconLinkedIn = (p) => (
     <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm7 0h3.8v1.5h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91H10v-11Z" />
   </Icon>
 );
+
+// A speech bubble: the Feedback button.
+export const IconMessage = (p) => (
+  <Icon {...p}>
+    <path d="M20 12.5a7.5 7.5 0 0 1-11.2 6.5L4 20l1.1-4.4A7.5 7.5 0 1 1 20 12.5Z" />
+    <path d="M9 11h6M9 14.2h3.5" />
+  </Icon>
+);

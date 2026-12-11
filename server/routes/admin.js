@@ -5,6 +5,7 @@
 import { Router } from 'express';
 import { query } from '../db/pool.js';
 import { EVENT_LABELS, recordEvents } from '../lib/events.js';
+import { cleanFeedback, listFeedback, saveFeedback, setFeedbackStatus } from '../lib/feedback.js';
 import { isAdmin } from '../lib/users.js';
 
 export const adminRouter = Router();
@@ -14,6 +15,19 @@ export async function postEvents(req, res) {
   const names = Array.isArray(req.body?.events) ? req.body.events : [];
   const kept = await recordEvents(req.user.id, names);
   res.json({ ok: true, kept });
+}
+
+// Anyone signed in sends feedback or a bug report: { kind: 'bug' | 'idea' | 'other', message, page }.
+export async function postFeedback(req, res) {
+  const input = cleanFeedback(req.body);
+  if (input.error) return res.status(400).json({ error: input.error });
+  try {
+    const id = await saveFeedback(req.user, input, req.get('user-agent'));
+    res.json({ ok: true, id });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    throw err;
+  }
 }
 
 const IST = "'+05:30'";
@@ -203,4 +217,14 @@ adminRouter.get('/payments', async (req, res) => {
       user: { id: p.user_id, name: p.name, email: p.email },
     })),
   });
+});
+
+adminRouter.get('/feedback', async (req, res) => {
+  res.json({ feedback: await listFeedback() });
+});
+
+adminRouter.patch('/feedback/:id', async (req, res) => {
+  const ok = await setFeedbackStatus(Number(req.params.id), req.body?.status);
+  if (!ok) return res.status(404).json({ error: 'Not found.' });
+  res.json({ ok: true });
 });

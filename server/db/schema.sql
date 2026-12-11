@@ -394,3 +394,18 @@ CREATE TABLE IF NOT EXISTS events (
   KEY idx_events_user (user_id, created_at),
   KEY idx_events_name (name, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Feedback and bug reports sent from the app's Feedback button (lib/feedback.js): what kind, what
+-- they wrote, which page and browser. Shown on the Admin page, deleted with the account.
+CREATE TABLE IF NOT EXISTS feedback (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  kind VARCHAR(8) NOT NULL,                  -- bug / idea / other
+  message TEXT NOT NULL,
+  page VARCHAR(32) NULL,                     -- the app page it was sent from
+  user_agent VARCHAR(255) NULL,
+  status VARCHAR(8) NOT NULL DEFAULT 'new',  -- new / done
+  created_at DATETIME NOT NULL,
+  KEY idx_feedback_time (created_at),
+  KEY idx_feedback_user (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
